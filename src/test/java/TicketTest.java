@@ -16,7 +16,7 @@ public class TicketTest {
         TicketStatus actualStatus=ticket.getStatus();
 
         assertEquals(expectedTitle,actualTitle);
-        assertEquals(expectedDescription,actualDescription)
+        assertEquals(expectedDescription,actualDescription);
         assertEquals(expectedStatus,actualStatus);
     }
 
