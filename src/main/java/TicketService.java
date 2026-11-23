@@ -1,3 +1,9 @@
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+
 public class TicketService {
 
     private final TicketRepository repository;
@@ -18,5 +24,20 @@ public class TicketService {
         }
 
         return ticket;
+    }
+
+    public List<Ticket> searchTicket(TicketStatus status,String keyword){
+        List<Ticket> ticketList=repository.findAll();
+        List<Ticket> target=new ArrayList<>();
+        String cleanKeyword =keyword == null ? "" : keyword.trim().toLowerCase();
+        for(int i=0;i<ticketList.size();i++){
+            boolean statusMatches= status==null || ticketList.get(i).getStatus()==status;
+            boolean keywordMatches= keyword==null ||ticketList.get(i).getTitle().toLowerCase().contains(cleanKeyword);
+            if(statusMatches&&keywordMatches){
+                target.add(ticketList.get(i));
+            }
+        }
+        target.sort(Comparator.comparingLong(Ticket::getId));
+        return target;
     }
 }

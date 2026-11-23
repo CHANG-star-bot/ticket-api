@@ -1,4 +1,6 @@
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MemoryTicketRepository implements TicketRepository {
@@ -13,5 +15,10 @@ public class MemoryTicketRepository implements TicketRepository {
     @Override
     public Ticket findById(long id){
         return data.get(id);
+    }
+
+    @Override
+    public List<Ticket> findAll(){
+        return new ArrayList<>(data.values());
     }
 }
