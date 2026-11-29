@@ -39,4 +39,11 @@ public class TicketTest {
                 () -> new Ticket(1, "   ", "11")
         );
     }
+
+    @Test
+    void rejectsDirectIllegalStatusChange() {
+        Ticket ticket=new Ticket(3,"test","statusChange");
+        assertThrows(IllegalStateException.class,()->ticket.changeStatus(TicketStatus.CLOSED));
+        assertEquals(TicketStatus.OPEN,ticket.getStatus());
+    }
 }

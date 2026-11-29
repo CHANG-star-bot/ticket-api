@@ -45,17 +45,8 @@ public class TicketService {
 
 
     public Ticket updateStatus(long id,TicketStatus newStatus){
-        if (newStatus == null) {
-            throw new IllegalArgumentException("目标状态不能为空");
-        }
         Ticket updateTicket=getTicket(id);
-        TicketStatus currentStatus=updateTicket.getStatus();
-        if(currentStatus==newStatus) return updateTicket;
-        if((currentStatus==TicketStatus.OPEN&&newStatus==TicketStatus.IN_PROGRESS)||
-                (currentStatus==TicketStatus.IN_PROGRESS&&newStatus==TicketStatus.CLOSED)){
-            updateTicket.changeStatus(newStatus);
-            return updateTicket;
-        }
-        else throw new IllegalStateException("Invalid status transition");
+        updateTicket.changeStatus(newStatus);
+        return updateTicket;
     }
 }

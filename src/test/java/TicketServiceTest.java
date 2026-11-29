@@ -19,9 +19,11 @@ public class TicketServiceTest {
         service.createTicket(new Ticket(2, "Network down", "Room B"));
 
         service.getTicket(2L).changeStatus(TicketStatus.IN_PROGRESS);
+        service.getTicket(3L).changeStatus(TicketStatus.IN_PROGRESS);
         service.getTicket(3L).changeStatus(TicketStatus.CLOSED);
 
         service.createTicket(new Ticket(5L, "Printer repaired", "Room E"));
+        service.getTicket(5L).changeStatus(TicketStatus.IN_PROGRESS);
         service.getTicket(5L).changeStatus(TicketStatus.CLOSED);
     }
 

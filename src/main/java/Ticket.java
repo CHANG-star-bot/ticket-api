@@ -10,7 +10,13 @@ public class Ticket {
         if (newStatus == null) {
             throw new IllegalArgumentException("Status cannot be null");
         }
-        this.status = newStatus;
+        TicketStatus current=this.status;
+        if((current==TicketStatus.OPEN&&newStatus==TicketStatus.IN_PROGRESS)||
+                (current==TicketStatus.IN_PROGRESS&&newStatus==TicketStatus.CLOSED)||
+                ((current==newStatus))){
+            this.status=newStatus;
+        }
+        else throw new IllegalStateException("Invalid status transition");
     }
 
     public Ticket(long id,String title,String description){
