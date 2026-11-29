@@ -17,6 +17,12 @@ public class TicketServiceTest {
         service.createTicket(new Ticket(1, "Printer broken", "Room A"));
         service.createTicket(new Ticket(4, "Projector broken", "Room D"));
         service.createTicket(new Ticket(2, "Network down", "Room B"));
+
+        service.getTicket(2L).changeStatus(TicketStatus.IN_PROGRESS);
+        service.getTicket(3L).changeStatus(TicketStatus.CLOSED);
+
+        service.createTicket(new Ticket(5L, "Printer repaired", "Room E"));
+        service.getTicket(5L).changeStatus(TicketStatus.CLOSED);
     }
 
 
@@ -55,14 +61,14 @@ public class TicketServiceTest {
     void filtersByStatusWhenKeywordIsNull() {
         List<Ticket> actual =service.searchTicket(TicketStatus.OPEN, null);
 
-        assertEquals(4, actual.size());
+        assertEquals(2, actual.size());
     }
 
     @Test
     void returnsAllTicketsWhenFiltersAreNull() {
         List<Ticket> actual =service.searchTicket(null, null);
 
-        assertEquals(4, actual.size());
+        assertEquals(5, actual.size());
     }
 
     @Test
@@ -77,10 +83,115 @@ public class TicketServiceTest {
     void returnsTicketsSortedById() {
         List<Ticket> result = service.searchTicket(null, null);
 
-        assertEquals(4, result.size());
+        assertEquals(5, result.size());
         assertEquals(1, result.get(0).getId());
         assertEquals(2, result.get(1).getId());
         assertEquals(3, result.get(2).getId());
         assertEquals(4, result.get(3).getId());
+    }
+
+    @Test
+    void movesOpenToInProgress() {
+        Ticket actual = service.updateStatus(
+                1L, TicketStatus.IN_PROGRESS);
+
+        assertEquals(TicketStatus.IN_PROGRESS, actual.getStatus());
+
+        assertEquals(TicketStatus.IN_PROGRESS,
+                service.getTicket(1L).getStatus());
+    }
+
+    @Test
+    void movesInProgressToClosed() {
+        Ticket actual = service.updateStatus(
+                2L, TicketStatus.CLOSED);
+
+        assertEquals(TicketStatus.CLOSED, actual.getStatus());
+
+        assertEquals(TicketStatus.CLOSED,
+                service.getTicket(2L).getStatus());
+    }
+
+    @Test
+    void acceptsRepeatedStatus() {
+        Ticket actual = service.updateStatus(
+                1L, TicketStatus.OPEN);
+
+        assertEquals(TicketStatus.OPEN, actual.getStatus());
+
+        assertEquals(TicketStatus.OPEN,
+                service.getTicket(1L).getStatus());
+    }
+
+    @Test
+    void rejectsSkippingStatus() {
+        assertThrows(IllegalStateException.class,()->service.updateStatus(
+                1L, TicketStatus.CLOSED));
+
+        assertEquals(TicketStatus.OPEN,
+                service.getTicket(1L).getStatus());
+    }
+
+    @Test
+    void rejectsReopeningClosedTicket() {
+        assertThrows(IllegalStateException.class,()->service.updateStatus(
+                3L, TicketStatus.OPEN));
+
+        assertEquals(TicketStatus.CLOSED,
+                service.getTicket(3L).getStatus());
+    }
+
+    @Test
+    void rejectsUpdatingUnknownTicket() {
+        assertThrows(IllegalArgumentException.class,()->service.updateStatus(
+                99L, TicketStatus.OPEN));
+    }
+
+    @Test
+    void rejectsNullStatus() {
+        assertThrows(IllegalArgumentException.class,()->service.updateStatus(
+                1L, null));
+
+        assertEquals(TicketStatus.OPEN,
+                service.getTicket(1L).getStatus());
+    }
+
+    @Test
+    void rejectsMovingBackToOpen() {
+        assertThrows(IllegalStateException.class,()->service.updateStatus(
+                2L, TicketStatus.OPEN));
+
+        assertEquals(TicketStatus.IN_PROGRESS,
+                service.getTicket(2L).getStatus());
+    }
+
+    @Test
+    void rejectsMovingClosedToInProgress() {
+        assertThrows(IllegalStateException.class,()->service.updateStatus(
+                3L, TicketStatus.IN_PROGRESS));
+
+        assertEquals(TicketStatus.CLOSED,
+                service.getTicket(3L).getStatus());
+    }
+
+    @Test
+    void filtersTicketsByCombinedConditions() {
+        List<Ticket> actual1=service.searchTicket(TicketStatus.OPEN,"printer");
+        List<Ticket> actual2=service.searchTicket(TicketStatus.CLOSED,"printer");
+        List<Ticket> actual3=service.searchTicket(null,"printer");
+        List<Ticket> actual4=service.searchTicket(null," PRINTER ");
+        List<Ticket> actual5=service.searchTicket(TicketStatus.IN_PROGRESS,"printer");
+
+        assertEquals(1, actual1.size());
+        assertEquals(1L, actual1.get(0).getId());
+        assertEquals(1, actual2.size());
+        assertEquals(5L, actual2.get(0).getId());
+        assertEquals(2, actual3.size());
+        assertEquals(1L, actual3.get(0).getId());
+        assertEquals(5L, actual3.get(1).getId());
+        assertEquals(2, actual4.size());
+        assertEquals(1L, actual4.get(0).getId());
+        assertEquals(5L, actual4.get(1).getId());
+        assertTrue(actual5.isEmpty());
     }
 }

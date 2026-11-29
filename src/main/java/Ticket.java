@@ -6,6 +6,13 @@ public class Ticket {
     private String description;
     private TicketStatus status;
 
+    public void changeStatus(TicketStatus newStatus) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+        this.status = newStatus;
+    }
+
     public Ticket(long id,String title,String description){
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be positive");
