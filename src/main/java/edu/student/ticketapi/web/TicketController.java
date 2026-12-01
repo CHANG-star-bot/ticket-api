@@ -1,7 +1,6 @@
 package edu.student.ticketapi.web;
 
 import edu.student.ticketapi.domain.Ticket;
-import edu.student.ticketapi.repository.MemoryTicketRepository;
 import edu.student.ticketapi.service.TicketService;
 
 import org.springframework.http.ResponseEntity;
@@ -14,8 +13,8 @@ public class TicketController {
 
     private final TicketService service;
 
-    public TicketController(){
-        service=new TicketService(new MemoryTicketRepository());
+    public TicketController(TicketService service){
+        this.service=service;
         service.createTicket(new Ticket(1L,"Printer broken","Room A"));
         service.createTicket(new Ticket(2L,"Network down","Room B"));
     }

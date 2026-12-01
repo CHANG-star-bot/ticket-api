@@ -1,4 +1,5 @@
 package edu.student.ticketapi.service;
+import org.springframework.stereotype.Service;
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
 import edu.student.ticketapi.repository.TicketRepository;
@@ -6,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-
+@Service
 public class TicketService {
 
     private final TicketRepository repository;
