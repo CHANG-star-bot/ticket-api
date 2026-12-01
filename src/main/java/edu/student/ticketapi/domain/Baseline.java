@@ -1,3 +1,4 @@
+package edu.student.ticketapi.domain;
 
 public class Baseline {
     public static String normalizeTitle(String raw)

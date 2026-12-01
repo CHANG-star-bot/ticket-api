@@ -1,3 +1,5 @@
+package edu.student.ticketapi.repository;
+import edu.student.ticketapi.domain.Ticket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

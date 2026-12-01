@@ -1,6 +1,10 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import edu.student.ticketapi.domain.Ticket;
+import edu.student.ticketapi.domain.TicketStatus;
+import edu.student.ticketapi.repository.TicketRepository;
+import edu.student.ticketapi.repository.MemoryTicketRepository;
+import edu.student.ticketapi.service.TicketService;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;

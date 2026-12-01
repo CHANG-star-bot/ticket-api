@@ -1,6 +1,8 @@
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import edu.student.ticketapi.domain.Ticket;
+import edu.student.ticketapi.domain.TicketStatus;
 
 public class TicketTest {
 

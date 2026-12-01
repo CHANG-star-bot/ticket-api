@@ -1,3 +1,5 @@
+package edu.student.ticketapi.repository;
+import edu.student.ticketapi.domain.Ticket;
 import java.util.List;
 
 public interface TicketRepository {

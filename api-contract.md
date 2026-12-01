@@ -1,4 +1,4 @@
-# Ticket API 接口约定
+# edu.student.ticketapi.domain.Ticket API 接口约定
 
 ## 1. 基础信息
 

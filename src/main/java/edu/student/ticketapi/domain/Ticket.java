@@ -1,4 +1,4 @@
-
+package edu.student.ticketapi.domain;
 
 public class Ticket {
     private long id;
