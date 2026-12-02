@@ -1,12 +1,22 @@
 package edu.student.ticketapi.domain;
 
 public class Baseline {
-    public static String normalizeTitle(String raw)
-    {
-        if(raw==null||raw.trim().isEmpty()||raw.trim().length()>60){
-            throw  new IllegalArgumentException();
+    public static String normalizeTitle(String raw) {
+        if (raw == null) {
+            throw new IllegalArgumentException("Title cannot be null");
         }
-        return raw.trim();
+
+        String title = raw.trim();
+
+        if (title.isEmpty()) {
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+
+        if (title.length() > 60) {
+            throw new IllegalArgumentException("Title cannot exceed 60 characters");
+        }
+
+        return title;
     }
 
     public static void main(String[] args){
