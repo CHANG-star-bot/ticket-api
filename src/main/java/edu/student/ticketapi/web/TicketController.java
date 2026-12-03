@@ -2,9 +2,11 @@ package edu.student.ticketapi.web;
 
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
+import edu.student.ticketapi.exception.TicketNotFoundException;
 import edu.student.ticketapi.service.TicketService;
 
 import edu.student.ticketapi.web.dto.CreateTicketRequest;
+import edu.student.ticketapi.web.dto.UpdateTicketStatusRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,12 +29,8 @@ public class TicketController {
 
     @GetMapping("/tickets/{id}")
     public ResponseEntity<Ticket> getTicket(@PathVariable("id") long id){
-        try{
-            Ticket ticket=service.getTicket(id);
-            return ResponseEntity.ok(ticket);
-        }catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Ticket ticket=service.getTicket(id);
+        return ResponseEntity.ok(ticket);
     }
 
     @PostMapping("/tickets")
@@ -53,5 +51,14 @@ public class TicketController {
     ){
         List<Ticket> tickets=service.searchTicket(status,keyword);
         return ResponseEntity.status(200).body(tickets); //返回 HTTP 200，Jackson 将 List<Ticket> 序列化为 JSON 数组
+    }
+
+    @PutMapping("/tickets/{id}/status")
+    public ResponseEntity<Ticket> updateTicketStatus(
+            @PathVariable("id") long id,
+            @RequestBody UpdateTicketStatusRequest request){
+        TicketStatus status=request.getStatus();
+        Ticket ticket=service.updateStatus(id,status);
+        return ResponseEntity.status(200).body(ticket);
     }
 }

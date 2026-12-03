@@ -5,7 +5,7 @@
 - 数据交换格式：JSON
 - 工单 ID 由服务端生成
 - 默认工单状态：OPEN
-- 当前阶段：接口设计，尚未实现
+- 当前阶段：已实现内存版工单 API，尚未接入 MySQL。
 
 ## 2. 接口列表
 
@@ -14,7 +14,7 @@
 | 创建工单 | POST | /tickets | 请求体 | 201 |
 | 查询详情 | GET | /tickets/{id} | 路径参数 | 200 |
 | 条件筛选 | GET | /tickets | 查询参数 | 200 |
-| 修改状态 | PATCH | /tickets/{id}/status | 路径参数、请求体 | 200 |
+| 修改状态 | PUT | /tickets/{id}/status | 路径参数、请求体 | 200 |
 
 ## 3. 请求示例
 
@@ -39,7 +39,7 @@ status 和 keyword 均为可选参数，查询结果按 ID 升序排列，无匹
 
 修改状态：
 
-PATCH /tickets/18/status
+PUT /tickets/18/status
 
     {
         "status": "IN_PROGRESS"
