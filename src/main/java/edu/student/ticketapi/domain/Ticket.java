@@ -35,6 +35,17 @@ public class Ticket {
         this.status=TicketStatus.OPEN;
     }
 
+    public Ticket(long id, String title,String description, TicketStatus status) {
+
+        this(id, title, description);
+
+        if (status == null) {
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+
+        this.status = status;
+    }
+
     public long getId(){
         return this.id;
     }
