@@ -4,7 +4,17 @@ import edu.student.ticketapi.domain.Ticket;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import java.sql.Connection;
 import java.util.List;
+import edu.student.ticketapi.domain.Baseline;
+import edu.student.ticketapi.domain.TicketStatus;
+
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.dao.DataRetrievalFailureException;
+
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 
 public class JdbcTicketRepository implements TicketRepository{
 
@@ -41,5 +51,42 @@ public class JdbcTicketRepository implements TicketRepository{
     @Override
     public void save(Ticket ticket) {
         throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public Ticket create(String title,String description){
+        String normalizedTitle=Baseline.normalizeTitle(title);
+        String normalizedDescription=description==null?"":description;
+
+        if(normalizedDescription.length()>1000){
+            throw new IllegalArgumentException("Description too long");
+        }
+
+        String sql="INSERT INTO tickets (title,description,status) VALUES (?,?,?)";
+
+        KeyHolder keyHolder=new GeneratedKeyHolder(); //KeyHolder 获取自动生成的主键,可以理解成一个专门用于接收数据库生成主键的容器
+
+        int rows=jdbcTemplate.update(Connection->{ //Lambda 表达式，Spring 提供连接，我们负责准备 SQL
+            //rows是SQL 影响的行数
+            PreparedStatement ps=Connection.prepareStatement(
+                    sql,
+                    Statement.RETURN_GENERATED_KEYS //要求 JDBC 返回生成的主键
+            );
+            //使用参数绑定，可以让 SQL 语句结构与用户输入的数据分离。即使用户输入了单引号等特殊字符，也不会因此改变 SQL 的语义。
+            ps.setString(1,normalizedTitle); //绑定 normalizedTitle,对应第一个问号
+            ps.setString(2,normalizedDescription);
+            ps.setString(3,"OPEN");
+
+            return ps; //将准备好的 SQL 对象交给 JdbcTemplate 执行
+        },keyHolder);
+
+        Number key=keyHolder.getKey(); //KeyHolder 获取自动生成的主键，是数据库生成的主键信息
+
+        if(rows!=1||key==null||key.longValue()<=0){
+            throw new DataRetrievalFailureException("Failed to create ticket or retrieve generated ID");
+        }
+
+        long id=key.longValue(); //将 Number 转换成 long
+
+        return new Ticket(id,normalizedTitle,normalizedDescription);
     }
 }

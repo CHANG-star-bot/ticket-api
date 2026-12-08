@@ -163,6 +163,11 @@ public class TicketServiceTest {
     }
 
     @Test
+    void rejectsBlankTitle(){
+        assertThrows(IllegalArgumentException.class,()->service.createTicket("   ", "Room A"));
+    }
+
+    @Test
     void rejectsMovingBackToOpen() {
         assertThrows(IllegalStateException.class,()->service.updateStatus(
                 2L, TicketStatus.OPEN));

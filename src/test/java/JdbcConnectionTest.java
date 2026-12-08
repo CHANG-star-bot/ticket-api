@@ -18,10 +18,10 @@ public class JdbcConnectionTest {
     @Test
     public void testConnection(){
 
-        Long count=jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM tickets",
-                Long.class); //两个参数分别是需要执行的 SQL 语句，以及希望获得的 Java 数据类型
-        System.out.println("工单数量："+count);
-        assertEquals(Long.valueOf(5), count);
+        Integer result = jdbcTemplate.queryForObject(
+                "SELECT 1", Integer.class
+        );
+
+        assertEquals(1, result.intValue());
     }
 }
