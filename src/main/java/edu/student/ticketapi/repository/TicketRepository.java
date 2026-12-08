@@ -1,5 +1,7 @@
 package edu.student.ticketapi.repository;
 import edu.student.ticketapi.domain.Ticket;
+import edu.student.ticketapi.domain.TicketStatus;
+
 import java.util.List;
 
 public interface TicketRepository {
@@ -8,5 +10,9 @@ public interface TicketRepository {
     Ticket findById(long id);
 
     List<Ticket> findAll();
+
+    Ticket create(String title,String description);
+
+    void updateStatus(long id, TicketStatus status);
 }
 

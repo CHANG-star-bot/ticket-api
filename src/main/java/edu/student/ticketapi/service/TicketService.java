@@ -53,20 +53,13 @@ public class TicketService {
 
     public Ticket updateStatus(long id,TicketStatus newStatus){
         Ticket updateTicket=getTicket(id);
+        if(updateTicket.getStatus()==newStatus) return updateTicket;
         updateTicket.changeStatus(newStatus);
+        repository.updateStatus(id,newStatus);
         return updateTicket;
     }
 
-    public Ticket createTicket(String title,String description){
-        List<Ticket> tickets=repository.findAll();
-
-        long maxId=0;
-        for(int i=0;i<tickets.size();i++){
-            if(tickets.get(i).getId()>maxId) maxId=tickets.get(i).getId();
-        }
-        maxId+=1;
-        Ticket newTicket=new Ticket(maxId,title,description);
-        repository.save(newTicket);
-        return newTicket;
+    public Ticket createTicket(String title, String description) {
+        return repository.create(title, description);
     }
 }

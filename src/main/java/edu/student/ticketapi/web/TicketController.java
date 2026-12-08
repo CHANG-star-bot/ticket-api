@@ -19,12 +19,6 @@ public class TicketController {
 
     public TicketController(TicketService service){
         this.service=service;
-        service.createTicket(new Ticket(1L,"Printer broken","Room A"));
-        service.createTicket(new Ticket(2L,"Network down","Room B"));
-        Ticket ticket = new Ticket(3L, "Printer repaired", "Room C");
-        ticket.changeStatus(TicketStatus.IN_PROGRESS);
-        ticket.changeStatus(TicketStatus.CLOSED);
-        service.createTicket(ticket);
     }
 
     @GetMapping("/tickets/{id}")

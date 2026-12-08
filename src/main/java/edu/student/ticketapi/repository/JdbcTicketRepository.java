@@ -1,6 +1,7 @@
 package edu.student.ticketapi.repository;
 
 import edu.student.ticketapi.domain.Ticket;
+import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
@@ -12,10 +13,12 @@ import edu.student.ticketapi.domain.TicketStatus;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.dao.DataRetrievalFailureException;
+import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 
+@Repository
 public class JdbcTicketRepository implements TicketRepository{
 
     private final JdbcTemplate jdbcTemplate;
@@ -88,5 +91,14 @@ public class JdbcTicketRepository implements TicketRepository{
         long id=key.longValue(); //将 Number 转换成 long
 
         return new Ticket(id,normalizedTitle,normalizedDescription);
+    }
+
+    @Override
+    public void updateStatus(long id,TicketStatus status){
+        String sql="UPDATE tickets SET status=? WHERE id=?";
+
+        int rows = jdbcTemplate.update(sql, status.name(), id);
+
+        if(rows==0) throw new TicketNotFoundException("Ticket not found");
     }
 }
