@@ -14,5 +14,7 @@ public interface TicketRepository {
     Ticket create(String title,String description);
 
     void updateStatus(long id, TicketStatus status);
+
+    List<Ticket> searchTicket(TicketStatus status,String keywprd);
 }
 

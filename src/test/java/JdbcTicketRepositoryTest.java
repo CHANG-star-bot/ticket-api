@@ -2,6 +2,7 @@ import edu.student.ticketapi.TicketApplication;
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
 import edu.student.ticketapi.repository.JdbcTicketRepository;
+import edu.student.ticketapi.repository.MemoryTicketRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,5 +102,70 @@ public class JdbcTicketRepositoryTest {
         Ticket test1=repository.create("Tom's computer","Room E");
 
         assertEquals("Tom's computer",repository.findById(test1.getId()).getTitle());
+    }
+
+    @Test
+    public void testSearchByStatus() {
+        assertSearchMatches(TicketStatus.OPEN, null);
+    }
+
+     private void assertSearchMatches(TicketStatus status,String keyword){
+
+        MemoryTicketRepository memory=new MemoryTicketRepository();
+
+        for(Ticket ticket:repository.findAll()){
+          memory.save(ticket);
+        }
+        List<Ticket> expected=memory.searchTicket(status,keyword);
+
+        List<Ticket> actual=repository.searchTicket(status,keyword);
+
+         assertEquals(expected.size(), actual.size());
+         for (int i = 0; i < expected.size(); i++) {
+             assertEquals(
+                     expected.get(i).getId(),
+                     actual.get(i).getId()
+             );
+         }
+     }
+
+    @Test
+    public void testSearchByKeyword() {
+        assertSearchMatches(null, "broken");
+    }
+
+    @Test
+    public void testSearchByBoth() {
+        assertSearchMatches(TicketStatus.OPEN, "broken");
+    }
+
+    @Test
+    public void testSearchWithoutConditions() {
+        assertSearchMatches(null, null);
+    }
+
+    @Test
+    public void testSearchIgnoreCase() {
+        assertSearchMatches(null, "  BROKEN  ");
+    }
+
+    @Test
+    public void testSearchBlankKeyword() {
+        assertSearchMatches(TicketStatus.OPEN, "   ");
+    }
+
+    @Test
+    public void testSearchPercent() {
+        assertSearchMatches(null, "%");
+    }
+
+    @Test
+    public void testSearchUnderscore() {
+        assertSearchMatches(null, "_");
+    }
+
+    @Test
+    public void testSearchQuote() {
+        assertSearchMatches(null, "Tom's");
     }
 }

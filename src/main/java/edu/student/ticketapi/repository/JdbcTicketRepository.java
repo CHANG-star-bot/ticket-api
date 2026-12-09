@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.sql.Connection;
-import java.util.List;
+import java.util.*;
 import edu.student.ticketapi.domain.Baseline;
 import edu.student.ticketapi.domain.TicketStatus;
 
@@ -100,5 +100,36 @@ public class JdbcTicketRepository implements TicketRepository{
         int rows = jdbcTemplate.update(sql, status.name(), id);
 
         if(rows==0) throw new TicketNotFoundException("Ticket not found");
+    }
+
+    @Override
+    public List<Ticket> searchTicket(TicketStatus status,String keyword){
+
+        StringBuilder sql=new StringBuilder("SELECT * FROM tickets WHERE 1=1");
+
+        List<Object> params=new ArrayList<>();
+
+        String cleanKeyword=keyword ==null? "" :keyword.trim().toLowerCase(Locale.ROOT);//- Locale.ROOT：避免 Java 的大小写转换受到系统语言环境影响。
+
+        if(status!=null){
+            sql.append(" AND status = ?");
+            params.add(status.name());
+        }
+
+        if(!cleanKeyword.isEmpty()){
+            sql.append(" AND INSTR(CAST(LOWER(title) AS BINARY), ?) > 0 ");
+            params.add(cleanKeyword);
+            //- LOWER(title)：将标题转换成小写。
+            //- CAST(... AS BINARY)：按照字节比较，避免数据库默认排序规则带来的额外等价匹配。
+            //- INSTR()：检查是否包含指定关键词。
+        }
+
+        sql.append(" ORDER BY id ASC");
+
+        return jdbcTemplate.query(
+                sql.toString(),
+                rowMapper,
+                params.toArray()
+        );
     }
 }

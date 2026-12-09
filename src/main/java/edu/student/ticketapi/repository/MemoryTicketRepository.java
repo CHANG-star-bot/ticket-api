@@ -3,10 +3,8 @@ import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
 import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.springframework.stereotype.Repository;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 
 public class MemoryTicketRepository implements TicketRepository {
 
@@ -50,5 +48,21 @@ public class MemoryTicketRepository implements TicketRepository {
         }
 
         ticket.changeStatus(status);
+    }
+
+    @Override
+    public List<Ticket> searchTicket(TicketStatus status,String keyword){
+        List<Ticket> ticketList=this.findAll();
+        List<Ticket> target=new ArrayList<>();
+        String cleanKeyword =keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+        for(int i=0;i<ticketList.size();i++){
+            boolean statusMatches= status==null || ticketList.get(i).getStatus()==status;
+            boolean keywordMatches= keyword==null ||ticketList.get(i).getTitle().toLowerCase(Locale.ROOT).contains(cleanKeyword);
+            if(statusMatches&&keywordMatches){
+                target.add(ticketList.get(i));
+            }
+        }
+        target.sort(Comparator.comparingLong(Ticket::getId));
+        return target;
     }
 }
