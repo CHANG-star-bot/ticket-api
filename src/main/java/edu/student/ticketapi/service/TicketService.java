@@ -1,4 +1,5 @@
 package edu.student.ticketapi.service;
+import edu.student.ticketapi.exception.InvalidInputException;
 import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.springframework.stereotype.Service;
 import edu.student.ticketapi.domain.Ticket;
@@ -23,7 +24,7 @@ public class TicketService {
 
     public Ticket getTicket(long id) {
 
-        if(id<=0) throw new IllegalArgumentException("id错误");
+        if(id<=0) throw new InvalidInputException("id错误");
 
         Ticket ticket = repository.findById(id);
 

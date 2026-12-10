@@ -1,19 +1,21 @@
 package edu.student.ticketapi.domain;
 
+import edu.student.ticketapi.exception.InvalidInputException;
+
 public class Baseline {
     public static String normalizeTitle(String raw) {
         if (raw == null) {
-            throw new IllegalArgumentException("Title cannot be null");
+            throw new InvalidInputException("Title cannot be null");
         }
 
         String title = raw.trim();
 
         if (title.isEmpty()) {
-            throw new IllegalArgumentException("Title cannot be empty");
+            throw new InvalidInputException("Title cannot be empty");
         }
 
         if (title.length() > 60) {
-            throw new IllegalArgumentException("Title cannot exceed 60 characters");
+            throw new InvalidInputException("Title cannot exceed 60 characters");
         }
 
         return title;

@@ -1,6 +1,7 @@
 package edu.student.ticketapi.repository;
 
 import edu.student.ticketapi.domain.Ticket;
+import edu.student.ticketapi.exception.InvalidInputException;
 import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -61,7 +62,7 @@ public class JdbcTicketRepository implements TicketRepository{
         String normalizedDescription=description==null?"":description;
 
         if(normalizedDescription.length()>1000){
-            throw new IllegalArgumentException("Description too long");
+            throw new InvalidInputException("Description too long");
         }
 
         String sql="INSERT INTO tickets (title,description,status) VALUES (?,?,?)";

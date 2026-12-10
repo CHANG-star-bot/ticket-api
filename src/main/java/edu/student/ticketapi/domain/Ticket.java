@@ -1,5 +1,8 @@
 package edu.student.ticketapi.domain;
 
+import edu.student.ticketapi.exception.InvalidInputException;
+import edu.student.ticketapi.exception.InvalidStatusTransitionException;
+
 public class Ticket {
     private long id;
     private String title;
@@ -16,7 +19,7 @@ public class Ticket {
                 ((current==newStatus))){
             this.status=newStatus;
         }
-        else throw new IllegalStateException("Invalid status transition");
+        else throw new InvalidStatusTransitionException("Invalid status transition");
     }
 
     public Ticket(long id,String title,String description){
@@ -27,7 +30,7 @@ public class Ticket {
         String cleanDescription = description == null ? "" : description;
 
         if (cleanDescription.length() > 1000) {
-            throw new IllegalArgumentException("Description too long");
+            throw new InvalidInputException("Description too long");
         }
         this.id=id;
         this.title=Baseline.normalizeTitle(title);
@@ -40,7 +43,7 @@ public class Ticket {
         this(id, title, description);
 
         if (status == null) {
-            throw new IllegalArgumentException("Status cannot be null");
+            throw new InvalidInputException("Status cannot be null");
         }
 
         this.status = status;

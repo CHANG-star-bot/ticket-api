@@ -2,6 +2,7 @@ package edu.student.ticketapi.repository;
 
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
+import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -15,7 +16,11 @@ public class TicketRowMapper implements RowMapper<Ticket> {
         String title=rs.getString("title");
         String description=rs.getString("description");
         String status=rs.getString("status");
-        TicketStatus ticketStatus=TicketStatus.valueOf(status);
-        return new Ticket(id,title,description,ticketStatus);
+        try{
+            TicketStatus ticketStatus=TicketStatus.valueOf(status);
+            return new Ticket(id, title, description, ticketStatus);
+        }catch (IllegalArgumentException e){
+            throw new DataRetrievalFailureException("Invalid ticket data in database", e);
+        }
     }
 }
