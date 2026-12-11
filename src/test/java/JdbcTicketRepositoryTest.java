@@ -10,15 +10,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(
+@SpringBootTest( //加载 Spring 应用上下文
         classes = TicketApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE
 )
+
+@ActiveProfiles("test") //使用测试环境配置
+@Transactional //管理测试事务，默认自动回滚
 public class JdbcTicketRepositoryTest {
 
     @Autowired
@@ -26,9 +31,44 @@ public class JdbcTicketRepositoryTest {
 
     private JdbcTicketRepository repository;
 
+    private void insertTestTicket(
+            String title,
+            String description,
+            TicketStatus status) {
+
+        String sql = "INSERT INTO tickets (title, description, status) VALUES (?, ?, ?)";
+
+        jdbcTemplate.update(
+                sql,
+                title,
+                description,
+                status.name()
+        );
+    }
+
     @BeforeEach
     public void setUp() {
+
+        assertEquals("ticket_learning_test",
+                jdbcTemplate.queryForObject("SELECT DATABASE()", String.class));
+
         repository = new JdbcTicketRepository(jdbcTemplate);
+
+        insertTestTicket("Printer broken", "Room A", TicketStatus.IN_PROGRESS);
+
+        insertTestTicket("Computer broken", "Room B", TicketStatus.OPEN);
+
+        insertTestTicket("Network down", "Room C", TicketStatus.CLOSED);
+
+        insertTestTicket("Progress 50%", "", TicketStatus.OPEN);
+
+        insertTestTicket("Progress 500", "", TicketStatus.OPEN);
+
+        insertTestTicket("Room_A", "", TicketStatus.OPEN);
+
+        insertTestTicket("RoomXA", "", TicketStatus.OPEN);
+
+        insertTestTicket("Tom's computer", "", TicketStatus.OPEN);
     }
 
     @Test
@@ -53,9 +93,14 @@ public class JdbcTicketRepositoryTest {
 
     @Test
     public void testFindMissingId() {
-        Ticket ticket = repository.findById(99L);
+        Long maxId = jdbcTemplate.queryForObject(
+                "SELECT MAX(id) FROM tickets",
+                Long.class
+        );
 
-        assertNull(ticket);
+        assertNotNull(maxId);
+
+        assertNull(repository.findById(maxId + 1));
     }
 
     @Test
@@ -63,18 +108,14 @@ public class JdbcTicketRepositoryTest {
         List<Ticket> ticketList = repository.findAll();
 
         assertNotNull(ticketList);
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM tickets",
-                Integer.class
-        );
 
-        assertEquals(count.intValue(), ticketList.size());
-        assertEquals(1L, ticketList.get(0).getId());
-        boolean up = true;
+        assertEquals(8, ticketList.size());
         for (int i = 0; i < ticketList.size() - 1; i++) {
-            if (ticketList.get(i).getId() > ticketList.get(i + 1).getId()) up = false;
+            assertTrue(
+                    ticketList.get(i).getId()
+                            < ticketList.get(i + 1).getId()
+            );
         }
-        assertEquals(true, up);
     }
 
     @Test
@@ -204,7 +245,7 @@ public class JdbcTicketRepositoryTest {
     @Test
     public void testCreateMaxDescription() {
 
-        String description= "A".repeat(1000);
+        String description = "A".repeat(1000);
 
         Ticket ticket = repository.create("a", description);
 
@@ -222,5 +263,21 @@ public class JdbcTicketRepositoryTest {
                 InvalidInputException.class,
                 () -> repository.create("a", "A".repeat(1001))
         );
+    }
+
+    @Test
+    public void testUpdateStatus() {
+        Ticket ticket = repository.create("test", "test");
+        repository.updateStatus(ticket.getId(), TicketStatus.IN_PROGRESS);
+        assertEquals(TicketStatus.IN_PROGRESS, repository.findById(ticket.getId()).getStatus());
+    }
+
+    @Test
+    public void testSearchEmptyResult(){
+        List<Ticket> result =
+                repository.searchTicket(null, "nonexistent_keyword");
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
     }
 }

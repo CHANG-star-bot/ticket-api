@@ -3,6 +3,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -10,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         classes = TicketApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE //WebEnvironment.NONE 表示本次测试不需要启动 HTTP 服务器
 )
+
+@ActiveProfiles("test")
 public class JdbcConnectionTest {
 
     @Autowired
@@ -23,5 +26,12 @@ public class JdbcConnectionTest {
         );
 
         assertEquals(1, result.intValue());
+    }
+
+    @Test
+    public void testConnectedToTestDatabase(){
+        String result=jdbcTemplate.queryForObject("SELECT DATABASE()",String.class);
+
+        assertEquals("ticket_learning_test",result);
     }
 }
