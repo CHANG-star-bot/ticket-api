@@ -1,0 +1,42 @@
+@baseUrl=http://127.0.0.1:18090
+@ticketId = 64
+
+###创建工单
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+   "title": "Day26 HTTP Test",
+  "description": "Room A"
+}
+
+###查询工单
+GET {{baseUrl}}/tickets/{{ticketId}}
+
+###组合筛选
+GET {{baseUrl}}/tickets?status=OPEN&keyword=Day26
+
+###修改状态
+PUT {{baseUrl}}/tickets/{{ticketId}}/status
+Content-Type: application/json
+
+{
+   "status": "IN_PROGRESS"
+}
+
+### 验证修改结果
+GET {{baseUrl}}/tickets/{{ticketId}}
+
+### 缺少 title
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "description": "Room A"
+}
+
+### 错误路径
+GET {{baseUrl}}/ticketss
+
+### 错误端口
+GET http://127.0.0.1:18093/tickets
