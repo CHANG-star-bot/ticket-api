@@ -3,42 +3,53 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
+    <!-- 指定 POM 模型版本，固定为 4.0.0 -->
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- 继承 Spring Boot 官方父 POM：统一管理依赖版本、插件、默认配置 -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>4.1.2</version>
+        <!-- 空 relativePath：不从本地父目录找，直接从仓库解析 -->
         <relativePath/>
     </parent>
 
+    <!-- 本项目坐标：组织标识 / 项目名 / 版本 -->
     <groupId>com.example</groupId>
     <artifactId>ticket-api</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <!-- 全局属性 -->
     <properties>
+        <!-- 使用 Java 21 编译 -->
         <java.version>21</java.version>
+        <!-- 源码编码统一 UTF-8 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencies>
 
+        <!-- Web MVC：Spring MVC + 内嵌 Tomcat，提供 REST 接口能力 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- 测试依赖：JUnit、Spring Test、Mockito 等，仅测试期生效 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- JDBC 支持：JdbcTemplate、DataSource 自动配置等 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
 
+        <!-- MySQL 驱动：仅在运行时需要，版本由父 POM 管理 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -52,6 +63,13 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+
+                <configuration>
+                    <mainClass>
+                        edu.student.ticketapi.TicketApplication
+                    </mainClass>
+                </configuration>
+
             </plugin>
         </plugins>
     </build>
