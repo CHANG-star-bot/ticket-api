@@ -1,0 +1,202 @@
+@baseUrl = http://127.0.0.1:18090
+
+### 创建工单
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Day27 E2E Test",
+  "description": "Room A"
+}
+
+> {%
+    client.test("创建工单验证", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body.status === "OPEN");
+
+        client.global.set("createdId", response.body.id);
+    });
+%}
+
+### 查询刚刚创建的工单
+GET {{baseUrl}}/tickets/{{createdId}}
+
+> {%
+    client.test("查询工单验证", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === "OPEN");
+    });
+%}
+
+###修改刚刚创建的工单状态
+PUT {{baseUrl}}/tickets/{{createdId}}/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+> {%
+    client.test("验证修改刚刚创建的工单状态",function(){
+        client.assert(response.status === 200);
+        client.assert(response.body.status === "IN_PROGRESS");
+    });
+ %}
+
+### 查询刚刚修改的工单
+GET {{baseUrl}}/tickets/{{createdId}}
+
+> {%
+    client.test("查询修改工单验证", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === "IN_PROGRESS");
+    });
+%}
+
+###非法状态流转
+PUT {{baseUrl}}/tickets/{{createdId}}/status
+Content-Type: application/json
+
+{
+  "status": "OPEN"
+}
+
+> {%
+    client.test("验证非法状态流转",function(){
+        client.assert(response.status === 409);
+        client.assert(response.body.code === "INVALID_STATUS_TRANSITION");
+    });
+%}
+
+### 查询非法状态流转的工单
+GET {{baseUrl}}/tickets/{{createdId}}
+
+> {%
+    client.test("查询非法状态流转的工单验证", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.status === "IN_PROGRESS");
+    });
+%}
+
+### 创建非法工单
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "description": "Room A"
+}
+
+> {%
+    client.test("创建非法工单验证", function () {
+        client.assert(response.status === 400);
+        client.assert(response.body.code === "INVALID_ARGUMENT");
+    });
+%}
+
+### 查询不存在的工单
+GET {{baseUrl}}/tickets/999999
+
+> {%
+    client.test("查询不存在的工单验证", function () {
+        client.assert(response.status === 404);
+        client.assert(response.body.code === "TICKET_NOT_FOUND");
+    });
+%}
+
+### 创建第二张工单
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Day27 E2E Other",
+  "description": "Room B"
+}
+
+> {%
+    client.test("创建第二张工单验证", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body.status === "OPEN");
+
+        client.global.set("secondId", response.body.id);
+    });
+%}
+
+###组合筛选验证
+GET {{baseUrl}}/tickets?status=OPEN&keyword=Day27
+
+> {%
+   client.test("组合筛选验证",function(){
+       client.assert(response.status===200);
+
+       const tickets=response.body;
+       const firstId=Number(client.global.get("createdId"));
+       const secondId=Number(client.global.get("secondId"));
+
+       let foundFirst=false;
+       let found=false;
+
+       for(const ticket of tickets){
+           if(ticket.id===secondId){
+               found=true;
+           }
+           if(ticket.id===firstId){
+               foundFirst=true;
+           }
+       }
+
+       client.assert(found === true, "没有找到第二张工单");
+       client.assert(foundFirst === false, "第一张工单不应该出现");
+    });
+ %}
+
+###空列表测试
+GET {{baseUrl}}/tickets?keyword=NoSuchTicket987654321
+
+> {%
+     client.test("空列表测试",function(){
+         client.assert(response.status===200);
+
+         client.assert(Array.isArray(response.body)===true);
+         client.assert(response.body.length===0);
+     });
+ %}
+
+### 创建%工单
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Day27 Progress 50%",
+  "description": "Room B"
+}
+
+> {%
+    client.test("创建第二张工单验证", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body.status === "OPEN");
+
+        client.global.set("percentId", response.body.id);
+    });
+%}
+
+###%测试
+GET {{baseUrl}}/tickets?keyword=%25
+
+> {%
+    client.test("%测试",function(){
+        client.assert(response.status===200);
+
+        client.assert(Array.isArray(response.body));
+        const percentId = Number(client.global.get("percentId"));
+        let percent=false
+        for(const ticket of response.body){
+            client.assert(ticket.title.includes("%"),
+                "查询结果包含不符合条件的工单");
+            if(ticket.id===percentId){
+                percent=true
+            }
+        }
+
+        client.assert(percent, "没有找到包含%的目标工单");
+    });
+%}
