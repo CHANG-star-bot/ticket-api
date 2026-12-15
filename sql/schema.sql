@@ -9,3 +9,9 @@ CREATE TABLE IF NOT EXISTS tickets (
     description VARCHAR(1000) NOT NULL DEFAULT '',
     status VARCHAR(20) NOT NULL DEFAULT 'OPEN'
     );
+
+CREATE DATABASE IF NOT EXISTS ticket_learning_test
+    CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS ticket_learning_test.tickets
+    LIKE ticket_learning.tickets;
