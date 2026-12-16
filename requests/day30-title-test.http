@@ -1,0 +1,112 @@
+@baseUrl = http://127.0.0.1:18090
+
+### 1. 创建工单，预期201
+POST {{baseUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Day30 Title Test",
+  "description": "Room A"
+}
+
+> {%
+    client.test("创建工单", function () {
+        client.assert(response.status === 201);
+        client.global.set("titleTestId", response.body.id);
+    });
+%}
+
+### 2. 修改标题并去空白，预期200
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "  New Title  "
+}
+
+> {%
+    client.test("修改标题", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.title === "New Title");
+        client.assert(response.body.description === "Room A");
+        client.assert(response.body.status === "OPEN");
+    });
+%}
+
+### 3. 查询修改后的工单，预期200
+GET {{baseUrl}}/tickets/{{titleTestId}}
+
+### 4. 修改为60字符标题，预期200
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "123456789012345678901234567890123456789012345678901234567890"
+}
+
+### 5. 重复修改相同标题，预期200
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "123456789012345678901234567890123456789012345678901234567890"
+}
+
+### 6. 空白标题，预期400
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### 7. 61字符标题，预期400
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "1234567890123456789012345678901234567890123456789012345678901"
+}
+
+### 8. 不存在的工单，预期404
+PUT {{baseUrl}}/tickets/999999/title
+Content-Type: application/json
+
+{
+  "title": "New Title"
+}
+
+### 9. 修改状态为IN_PROGRESS，预期200
+PUT {{baseUrl}}/tickets/{{titleTestId}}/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### 10. 非OPEN状态重复设置相同标题，预期409
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "123456789012345678901234567890123456789012345678901234567890"
+}
+
+### 11. 关闭工单，预期200
+PUT {{baseUrl}}/tickets/{{titleTestId}}/status
+Content-Type: application/json
+
+{
+  "status": "CLOSED"
+}
+
+### 12. CLOSED状态修改标题，预期409
+PUT {{baseUrl}}/tickets/{{titleTestId}}/title
+Content-Type: application/json
+
+{
+  "title": "Should Not Change"
+}
+
+### 13. 最终数据核对，标题应保持60字符
+GET {{baseUrl}}/tickets/{{titleTestId}}

@@ -104,6 +104,15 @@ public class JdbcTicketRepository implements TicketRepository{
     }
 
     @Override
+    public void updateTitle(long id,String title){
+        String sql="UPDATE tickets SET title=? WHERE id=?";
+
+        int rows =jdbcTemplate.update(sql,title,id);
+
+        if(rows==0) throw new TicketNotFoundException("Ticket not found");
+    }
+
+    @Override
     public List<Ticket> searchTicket(TicketStatus status,String keyword){
 
         StringBuilder sql=new StringBuilder("SELECT * FROM tickets WHERE 1=1");

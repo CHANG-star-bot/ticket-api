@@ -1,3 +1,5 @@
+import edu.student.ticketapi.exception.InvalidStatusTransitionException;
+import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.junit.jupiter.api.Test;
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
@@ -204,5 +206,48 @@ public class TicketServiceTest {
         assertEquals(1L, actual4.get(0).getId());
         assertEquals(5L, actual4.get(1).getId());
         assertTrue(actual5.isEmpty());
+    }
+
+    @Test
+    void testUpdateTitleMissingId() {
+        TicketService service =
+                new TicketService(new MemoryTicketRepository());
+
+        assertThrows(TicketNotFoundException.class,
+                () -> service.updateTitle(999999L, "New Title"));
+    }
+
+    @Test
+    void testUpdateTitleSuccess() {
+        MemoryTicketRepository repository = new MemoryTicketRepository();
+        TicketService service = new TicketService(repository);
+
+        Ticket ticket = repository.create("Old Title", "Room A");
+
+        Ticket updated = service.updateTitle(
+                ticket.getId(), "  New Title  ");
+
+        assertEquals("New Title", updated.getTitle());
+        assertEquals("Room A", updated.getDescription());
+        assertEquals(TicketStatus.OPEN, updated.getStatus());
+
+        assertEquals("New Title",
+                service.getTicket(ticket.getId()).getTitle());
+    }
+
+    @Test
+    void testRejectSameTitleWhenNotOpen() {
+        MemoryTicketRepository repository = new MemoryTicketRepository();
+        TicketService service = new TicketService(repository);
+
+        Ticket ticket = repository.create("Old Title", "Room A");
+
+        service.updateStatus(ticket.getId(), TicketStatus.IN_PROGRESS);
+
+        assertThrows(InvalidStatusTransitionException.class,
+                () -> service.updateTitle(ticket.getId(), "Old Title"));
+
+        assertEquals("Old Title",
+                service.getTicket(ticket.getId()).getTitle());
     }
 }

@@ -1,4 +1,5 @@
 package edu.student.ticketapi.service;
+import edu.student.ticketapi.domain.Baseline;
 import edu.student.ticketapi.exception.InvalidInputException;
 import edu.student.ticketapi.exception.TicketNotFoundException;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,13 @@ public class TicketService {
         if(updateTicket.getStatus()==newStatus) return updateTicket;
         updateTicket.changeStatus(newStatus);
         repository.updateStatus(id,newStatus);
+        return updateTicket;
+    }
+
+    public Ticket updateTitle(long id,String title){
+        Ticket updateTicket=getTicket(id);
+        updateTicket.changeTitle(title);
+        repository.updateTitle(id,updateTicket.getTitle());
         return updateTicket;
     }
 

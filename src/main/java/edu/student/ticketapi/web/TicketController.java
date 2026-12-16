@@ -7,6 +7,8 @@ import edu.student.ticketapi.service.TicketService;
 
 import edu.student.ticketapi.web.dto.CreateTicketRequest;
 import edu.student.ticketapi.web.dto.UpdateTicketStatusRequest;
+import edu.student.ticketapi.web.dto.UpdateTicketTitleRequest;
+import org.apache.coyote.Request;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,6 +55,15 @@ public class TicketController {
             @RequestBody UpdateTicketStatusRequest request){
         TicketStatus status=request.getStatus();
         Ticket ticket=service.updateStatus(id,status);
+        return ResponseEntity.status(200).body(ticket);
+    }
+
+    @PutMapping("/tickets/{id}/title")
+    public ResponseEntity<Ticket> updateTicketTitle(
+            @PathVariable("id") long id,
+            @RequestBody UpdateTicketTitleRequest request){
+        String title= request.getTitle();
+        Ticket ticket=service.updateTitle(id,title);
         return ResponseEntity.status(200).body(ticket);
     }
 }

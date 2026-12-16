@@ -15,6 +15,8 @@ public interface TicketRepository {
 
     void updateStatus(long id, TicketStatus status);
 
+    void updateTitle(long id,String title);
+
     List<Ticket> searchTicket(TicketStatus status,String keywprd);
 }
 

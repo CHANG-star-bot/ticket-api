@@ -3,6 +3,8 @@ package edu.student.ticketapi.domain;
 import edu.student.ticketapi.exception.InvalidInputException;
 import edu.student.ticketapi.exception.InvalidStatusTransitionException;
 
+import java.text.Normalizer;
+
 public class Ticket {
     private long id;
     private String title;
@@ -20,6 +22,12 @@ public class Ticket {
             this.status=newStatus;
         }
         else throw new InvalidStatusTransitionException("Invalid status transition");
+    }
+
+    public void changeTitle(String title){
+        if(this.status!=TicketStatus.OPEN) throw new InvalidStatusTransitionException("Only OPEN can change title");
+        String normalizedTitle= Baseline.normalizeTitle(title);
+        this.title=normalizedTitle;
     }
 
     public Ticket(long id,String title,String description){

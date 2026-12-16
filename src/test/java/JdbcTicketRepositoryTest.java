@@ -2,9 +2,11 @@ import edu.student.ticketapi.TicketApplication;
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.domain.TicketStatus;
 import edu.student.ticketapi.exception.InvalidInputException;
+import edu.student.ticketapi.exception.InvalidStatusTransitionException;
 import edu.student.ticketapi.repository.JdbcTicketRepository;
 import edu.student.ticketapi.repository.MemoryTicketRepository;
 
+import edu.student.ticketapi.service.TicketService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -279,5 +281,38 @@ public class JdbcTicketRepositoryTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testUpdateTitlePersistence() {
+        TicketService service = new TicketService(repository);
+
+        Ticket ticket = repository.create("Old Title", "Room A");
+
+        service.updateTitle(ticket.getId(), "  New Title  ");
+
+        Ticket result = repository.findById(ticket.getId());
+
+        assertEquals("New Title", result.getTitle());
+        assertEquals("Room A", result.getDescription());
+        assertEquals(TicketStatus.OPEN, result.getStatus());
+        assertEquals(ticket.getId(), result.getId());
+    }
+
+    @Test
+    void testRejectTitleUpdatePersistence() {
+        TicketService service = new TicketService(repository);
+
+        Ticket ticket = repository.create("Old Title", "Room A");
+
+        service.updateStatus(ticket.getId(), TicketStatus.IN_PROGRESS);
+
+        assertThrows(InvalidStatusTransitionException.class,
+                () -> service.updateTitle(ticket.getId(), "New Title"));
+
+        Ticket result = repository.findById(ticket.getId());
+
+        assertEquals("Old Title", result.getTitle());
+        assertEquals(TicketStatus.IN_PROGRESS, result.getStatus());
     }
 }

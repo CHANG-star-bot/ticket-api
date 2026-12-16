@@ -51,6 +51,17 @@ public class MemoryTicketRepository implements TicketRepository {
     }
 
     @Override
+    public void updateTitle(long id,String title){
+        Ticket ticket=data.get(id);
+
+        if (ticket == null) {
+            throw new TicketNotFoundException("ticket not found");
+        }
+
+        ticket.changeTitle(title);
+    }
+
+    @Override
     public List<Ticket> searchTicket(TicketStatus status,String keyword){
         List<Ticket> ticketList=this.findAll();
         List<Ticket> target=new ArrayList<>();
