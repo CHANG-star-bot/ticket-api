@@ -2,6 +2,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import edu.student.ticketapi.domain.Baseline;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public class BaselineTest {
 
@@ -51,5 +55,23 @@ public class BaselineTest {
         String input=" ";
 
         assertThrows(IllegalArgumentException.class,()->Baseline.normalizeTitle(input));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "   ", "\t", "\n"})
+    void testInvalidTitle(String title){
+        assertThrows(IllegalArgumentException.class,
+                ()->Baseline.normalizeTitle(title));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'  Printer  ', Printer",
+            "'Computer ', Computer",
+            "' Network', Network",
+            "Server, Server"
+    })
+    void testNormalizeTitle(String title, String expected) {
+        assertEquals(expected, Baseline.normalizeTitle(title));
     }
 }
