@@ -3,3 +3,9 @@ target/
 out/
 *.class
 *.iml
+
+# Local database backups
+/backups/
+
+# Generated Maven analysis
+/effective-pom.xml
