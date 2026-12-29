@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="edu.student.ticketapi.mapper.UserMapper">
+
+    <select id="findById"
+            resultType="edu.student.ticketapi.domain.User">
+        SELECT id, name, role
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <select id="findAll"
+            resultType="edu.student.ticketapi.domain.User">
+        SELECT *
+        FROM users
+        ORDER BY id ASC
+    </select>
+
+</mapper>
