@@ -1,4 +1,5 @@
 package edu.student.ticketapi.repository;
+import edu.student.ticketapi.query.TicketListItem;
 
 import edu.student.ticketapi.domain.Ticket;
 import edu.student.ticketapi.exception.InvalidInputException;
@@ -20,11 +21,14 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 
 @Repository
-public class JdbcTicketRepository implements TicketRepository{
+public class JdbcTicketRepository implements TicketRepository, TicketQueryRepository{
 
     private final JdbcTemplate jdbcTemplate;
 
     private final TicketRowMapper rowMapper=new TicketRowMapper();
+
+    private final TicketListItemRowMapper listRowMapper =
+            new TicketListItemRowMapper();
 
     public JdbcTicketRepository(JdbcTemplate jdbcTemplate){
         this.jdbcTemplate=jdbcTemplate;
@@ -112,33 +116,82 @@ public class JdbcTicketRepository implements TicketRepository{
         if(rows==0) throw new TicketNotFoundException("Ticket not found");
     }
 
-    @Override
-    public List<Ticket> searchTicket(TicketStatus status,String keyword){
-
-        StringBuilder sql=new StringBuilder("SELECT * FROM tickets WHERE 1=1");
-
-        List<Object> params=new ArrayList<>();
-
+    private void appendSearchConditions(
+            StringBuilder sql,
+            List<Object> params,
+            TicketStatus status,
+            String keyword
+    ) {
         String cleanKeyword=keyword ==null? "" :keyword.trim().toLowerCase(Locale.ROOT);//- Locale.ROOT：避免 Java 的大小写转换受到系统语言环境影响。
 
         if(status!=null){
-            sql.append(" AND status = ?");
+            sql.append(" AND t.status = ?");
             params.add(status.name());
         }
 
         if(!cleanKeyword.isEmpty()){
-            sql.append(" AND INSTR(CAST(LOWER(title) AS BINARY), ?) > 0 ");
+            sql.append(" AND INSTR(CAST(LOWER(t.title) AS BINARY), ?) > 0 ");
             params.add(cleanKeyword);
             //- LOWER(title)：将标题转换成小写。
             //- CAST(... AS BINARY)：按照字节比较，避免数据库默认排序规则带来的额外等价匹配。
             //- INSTR()：检查是否包含指定关键词。
         }
+    }
 
-        sql.append(" ORDER BY id ASC");
+    @Override
+    public List<Ticket> searchTicket(
+            TicketStatus status,
+            String keyword
+    ) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT t.* FROM tickets t WHERE 1=1"
+        );
+
+        List<Object> params = new ArrayList<>();
+
+        appendSearchConditions(sql, params, status, keyword);
+
+        sql.append(" ORDER BY t.id ASC");
 
         return jdbcTemplate.query(
                 sql.toString(),
                 rowMapper,
+                params.toArray()
+        );
+    }
+
+    @Override
+    public List<TicketListItem> searchTicketList(
+            TicketStatus status,
+            String keyword
+    ) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT
+                t.id,
+                t.title,
+                t.description,
+                t.status,
+                t.reporter_id,
+                r.name AS reporter_name,
+                t.assignee_id,
+                a.name AS assignee_name
+            FROM tickets t
+            LEFT JOIN users r
+                ON t.reporter_id = r.id
+            LEFT JOIN users a
+                ON t.assignee_id = a.id
+            WHERE 1=1
+            """);
+
+        List<Object> params = new ArrayList<>();
+
+        appendSearchConditions(sql, params, status, keyword);
+
+        sql.append(" ORDER BY t.id ASC");
+
+        return jdbcTemplate.query(
+                sql.toString(),
+                listRowMapper,
                 params.toArray()
         );
     }
