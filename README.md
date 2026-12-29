@@ -35,9 +35,21 @@
 - domain：定义领域对象及业务规则
 - exception：定义业务异常
 - resources：存放应用配置
-- test：存放自动化测试代码
+- test：存放自动化测试及历史学习练习，包结构见下方说明
 - sql：存放数据库初始化脚本
 - requests：存放 HTTP 请求及测试文件
+
+### 测试源码结构
+
+`src/test/java` 以 `edu.student.ticketapi` 为根包：
+
+- `domain`、`repository`、`mapper`、`service`：领域、持久化、MyBatis 和业务层测试。
+- `integration`：数据库连接测试与阶段一内存业务链路测试；其中 `StageOneTest` 不连接数据库。
+- `practice.collections`、`practice.equality`、`practice.generics`、`practice.lambda`、`practice.stream`、`practice.io`、`practice.exception`、`practice.report`、`practice.mockito`：保留各阶段学习练习及配套测试，不属于正式业务源码。
+
+移动文件后，目录应与 `package` 一致。跨包使用练习工具类时须显式导入；运行练习程序或按完整类名指定测试时，应使用新的包名。
+
+全量回归使用 `./mvnw.cmd clean test`，清除旧默认包编译产物后重新发现测试。数据库测试仍使用原有 test profile 和数据库连接配置。
 
 ## 5. 环境准备
 
